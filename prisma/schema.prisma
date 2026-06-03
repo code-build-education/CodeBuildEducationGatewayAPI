@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// -------------------------------------- //
+//              DATA MODEL                //
+// -------------------------------------- //
+
+// Model User provides a way to Userenticate users
+model User {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  username       String   @unique
+  email          String   @unique
+  password       String
+  typeProfile    String
+  createdAt      DateTime @default(now())
+  // Relations with the Profile models
+  ProfileStudent Student?
+  ProfileTeacher Teacher?
+}
+
+// Model for students 
+model Student {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  username         String
+  email            String   @unique
+  phone            String
+  university       String
+  career           String
+  city             String
+  country          String
+  currentLevel     String
+  currentPoints    Int
+  image            String
+  socialNetworks   Json
+  learningProgress Json
+  activityHistory  Json
+  friends          Json
+  listExercises    Json
+  createdAt        DateTime @default(now())
+  // Relations with User model
+  userId           String   @unique @db.ObjectId
+  User             User     @relation(fields: [userId], references: [id])
+}
+
+// Model for teachers
+model Teacher {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  username        String
+  email           String   @unique
+  phone           String
+  university      String
+  career          String
+  city            String
+  country         String
+  image           String
+  socialNetworks  Json
+  activityHistory Json
+  friends         Json
+  createdAt       DateTime @default(now())
+  // Relations with User model
+  userId          String   @unique @db.ObjectId
+  User            User     @relation(fields: [userId], references: [id])
+}
